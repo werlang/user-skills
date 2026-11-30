@@ -40,6 +40,11 @@ supported for model "claude-opus-5-5"`. Copy the **first column** of `agy models
 (`Gemini 4 Neon (Low)`) is not an id, and a guessed punctuation variant (`claude-opus-5.5-medium`) fails the same way.
 Two probes settle any new id: the suffixed one, then family-plus-flag.
 
+**Where `agy` can be probed from depends on the host.** On a Linux host (verified on the rpi5) `agy models` and
+`agy --print` authenticate over a plain ssh call. On macOS the grant is in the login keychain, which refuses
+non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec "agy models"`). A
+refusal there is a transport problem, not an expired login.
+
 ## Full tech-lead invocation, brief on disk
 
 ```sh
