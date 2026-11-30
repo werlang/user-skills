@@ -111,7 +111,7 @@ progress summary or an unrelated run's report is not the authorized tech lead's 
 Only these go through the assistant to the director, framed as a decision, never an open question:
 
 - A scope cut forced by cost, quota, or a dead end.
-- Version and release.
+- Explicit release/deploy authorization; version naming is delegated to the assistant: small fixes/small features use patch `0.0.X`; important features use minor `0.X.0`, whether visible or not.
 - A change the user can see.
 - An action outside the standing exception: someone else's repository, a credential, or third-party infrastructure. Without an explicit standing exception, assume none.
 
@@ -129,7 +129,7 @@ the human is already checking every line.
 
 Send one message in three lines: decision; options with cost; recommendation plus deadline. Everything else the tech lead decides. Reversible work does not ask; irreversible work always asks for approval through the assistant and waits. A deadline is not approval.
 
-**A design fork is not an escalation.** Two ways to build the thing — read the token from a file the user writes once, or scrape it out of the running process — is the tech lead's call, not the director's: he owns intent, scope, version, and anything outside the standing exception, and "which approach do you prefer?" hands back exactly the thinking the layer exists to absorb. Write both paths as facts in the brief and let the tech lead pick; what reaches the owner afterwards is the decision and its trade-off, in one line, with the evidence. The tell that this went wrong: an escalation message that ends in a question mark.
+**A design fork is not an escalation.** Two ways to build the thing — read the token from a file the user writes once, or scrape it out of the running process — is the tech lead's call, not the director's: he owns intent, scope, release authorization, and anything outside the standing exception; version selection follows the delegated rule above, and "which approach do you prefer?" hands back exactly the thinking the layer exists to absorb. Write both paths as facts in the brief and let the tech lead pick; what reaches the owner afterwards is the decision and its trade-off, in one line, with the evidence. The tell that this went wrong: an escalation message that ends in a question mark.
 
 Deferring an open finding past the deploy is a recommendation the director can refuse. When he answers a deferral with a bare "fix, merge, deploy", every open finding is in scope — mediums and lows included — and the next brief must carry that mandate explicitly. Re-offering the deferral reads as not having listened.
 
