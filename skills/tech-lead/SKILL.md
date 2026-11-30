@@ -55,6 +55,8 @@ Each assignment uses `[harness] [model] [effort]`. Do not ask role-by-role acros
 
 Echo the three back in one line and wait for the owner's confirmation before dispatching — a line, not a form. The owner carries the assignment in his head and will correct a role the instant he sees it written down.
 
+A generic continuation after a clarification that offered multiple choices is not a selection among them. Proceed only with reversible work independent of the unanswered choices; do not infer a model substitution, merge, tag, or release.
+
 **A role corrected after dispatch means killing the run.** Kill the harness process (the wrapper, the timeout and the CLI child — all three) and re-dispatch with the corrected brief; a job decided on the wrong worker has to be redone anyway, and its output only invites being trusted. Never let it finish "since it is already running".
 
 ## 3. Dispatching the tech lead
