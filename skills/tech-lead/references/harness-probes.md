@@ -64,7 +64,9 @@ was dispatched.
 
 - **"You've hit your usage limit … try again at HH:MM"** — a real quota wall. Carry the reset time
   verbatim, then re-read the clock at dispatch: the window may already be open by the time the
-  brief is written.
+  brief is written. When the owner names a fallback harness after one hits quota, probe the fallback
+  on the target host before promising or scheduling it — a second CLI on the same box can already be
+  in its own quota cooldown and carry a different reset time.
 - **The same text while a run of that harness is live** — a refused second session, not exhaustion.
   Before probing, query the direct executable by exact process name (on Linux, Claude Code: `ps -C claude
   -o pid,etime,args=`; for Codex on hosts running a persistent `codex app-server` daemon, filter
