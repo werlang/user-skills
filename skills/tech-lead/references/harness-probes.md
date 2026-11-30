@@ -49,14 +49,16 @@ refusal there is a transport problem, not an expired login.
 
 ```sh
 agy --model gemini-4-neon --effort low --dangerously-skip-permissions \
-    --add-dir "$REPO" --output-format json --log-file /tmp/techlead.log \
-    --print="$(cat /tmp/techlead-brief.md)" > /tmp/techlead.json 2>/tmp/techlead.err
+    --add-dir "$REPO" --output-format json --log-file "$TMPDIR/techlead.log" \
+    --print="$(<"$TMPDIR/techlead-brief.md")" > "$TMPDIR/techlead.json" 2>"$TMPDIR/techlead.err"
 ```
 
 Without `--dangerously-skip-permissions` the run stops on the first tool approval and looks like a stall.
-Keep the brief in a file: it carries the verified state and the review checklist, and passing it as one
-`--print="$(cat …)"` argument avoids the flag-swallowing below. Run it with `background=true` plus a log
-file, then confirm the process exists before telling the owner it was dispatched.
+Keep the brief and artifacts in the runtime's designated scratch directory (`$TMPDIR` in Hermes), not a
+hard-coded `/tmp`. Pass the brief as one quoted prompt argument in the selected harness's syntax: for `agy`,
+glue `--print="…"` to the prompt to avoid flag-swallowing; for Claude Code, use `claude -p "$brief" ...`.
+Run it with `background=true` plus a log file, then confirm the process exists before telling the owner it
+was dispatched.
 
 ## Reading a refusal
 

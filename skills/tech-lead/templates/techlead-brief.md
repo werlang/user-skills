@@ -1,8 +1,11 @@
 # Tech-lead brief (template)
 
-Copy to `/tmp/techlead-brief-<job>.md`, fill the placeholders, and pass it as one argument:
-`--print="$(cat /tmp/techlead-brief-<job>.md)"`. Keep the section headings: the tech lead returns its report in the
-same order, and a brief that asks for all of them gets all of them.
+Copy to the runtime's designated scratch directory (in Hermes, `$TMPDIR/techlead-brief-<job>.md`), fill the
+placeholders, and pass its contents as one quoted prompt argument using the chosen harness's syntax. For
+Claude Code: `brief=$(<"$TMPDIR/techlead-brief-<job>.md"); claude -p "$brief" ...`; for `agy`, glue the
+prompt to `--print="…"`. Do not hard-code `/tmp` when the runtime provides a scratch path. Keep the section
+headings: the tech lead returns its report in the same order, and a brief that asks for all of them gets all
+of them.
 
 ---
 
