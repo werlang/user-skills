@@ -98,6 +98,14 @@ adjectives. If a section or the acceptance command is missing, name what is miss
 filling it in. The assistant does not re-run the gate, re-adjudicate the review, or open another
 round on its own — it delivers, and only escalates what the tech lead marked as needing the director.
 
+**A confirmed dispatch is still in-flight work, not a deliverable.** Keep its process/session ID
+and output/status paths until the selected tech lead exits and returns its report; a start
+acknowledgment proves only dispatch, so do not end the response with a progress note while the job
+is active. Follow its completion notification or a blocking wait. If a wait times out while the
+process remains live and completion notification is enabled, leave it in flight and do independent
+work instead of polling repeatedly. After exit, inspect the result envelope/log and worktree; a
+progress summary or an unrelated run's report is not the authorized tech lead's conclusion.
+
 ## 6. Escalation is a closed list
 
 Only these go through the assistant to the director, framed as a decision, never an open question:
