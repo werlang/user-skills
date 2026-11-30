@@ -58,7 +58,14 @@ file, then confirm the process exists before telling the owner it was dispatched
   verbatim, then re-read the clock at dispatch: the window may already be open by the time the
   brief is written.
 - **The same text while a run of that harness is live** — a refused second session, not exhaustion.
-  Check `ps -eo pid,etime,args | grep <harness>` first; if a session is running, the account is fine.
+  Before probing, query the direct executable by exact process name (on Linux, Claude Code: `ps -C claude
+  -o pid,etime,args=`; for Codex on hosts running a persistent `codex app-server` daemon, filter
+  `ps -C codex -o pid,etime,args=` for the `exec` subcommand in argv rather than scanning all
+  processes' `args` for `"codex exec"`). Do not grep for `claude -p` or `"codex exec"` across
+  unfiltered `ps` output: `ps ... args` includes both the checking shell's own command line and any
+  other harness's prompt text that mentions the string, causing false-positive live-run blocks. For
+  wrapped harnesses, inspect registered wrapper/child PIDs rather than a substring match. A live run
+  explains the refusal; it does not prove quota exhaustion.
 - **"Failed to authenticate: this login reached its time limit"** — an expired login, not a quota.
   It needs an interactive `claude auth login` by the owner; say so and do not retry in a loop.
 - **The owner insists he just logged in and it worked for him** — the grant is stored **per user**:
@@ -92,7 +99,11 @@ stopped mid-delegation instead of trusting `status: SUCCESS`.
 ## Killing and sweeping
 
 ```sh
-ps -eo pid,etime,args | grep -E "(claude|codex|agy|opencode)" | grep -v grep
+# Exact executable-name queries avoid matching this shell's command line.
+ps -C claude -o pid,ppid,etime,args=
+ps -C codex -o pid,ppid,etime,args=
+ps -C agy -o pid,ppid,etime,args=
+ps -C opencode -o pid,ppid,etime,args=
 kill -9 <wrapper_pid> <harness_pid> <worker_pid>
 ps -p <pid> >/dev/null 2>&1 && echo alive || echo stopped
 ```
