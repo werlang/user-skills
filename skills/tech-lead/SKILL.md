@@ -159,6 +159,8 @@ One line per step, or every ~15 minutes: what changed, the evidence, what is nex
 
 **Lead quota-handoff updates with the committed delta so progress does not look like a loop.** Across consecutive quota resets, list the commits/merges already integrated since the previous update alongside the remaining open worktrees and blockers — repeating the same high-level scope across turns reads as an infinite loop.
 
+**Check pre-seeded worker trees with `diff -rq` before resuming after a quota cut.** When an earlier worker's uncommitted patch was copied into downstream worker trees before they aborted on startup, `git status` shows the same dirty file list in every tree and reads as partial work. Diff the downstream tree against the source tree (`diff -rq -x .git <source-tree> <worker-tree>`) so the continuation brief separates untouched seed trees from trees with real partial progress.
+
 **Kill a run by exact PID, never by pattern.** `pkill -f <script>` matches the invoking shell's own command line and takes the session down with it, and killing the launching shell leaves the `timeout` wrapper and the harness child running. Read the PIDs from `ps -eo pid,etime,args`, kill the wrapper and the child, and confirm with `ps -p <pid>` before reporting the run stopped.
 
 **Sweep the orphans before dispatching the next round.** A killed tech-lead run leaves the worker CLI it spawned (`opencode run …`, `codex exec …`) alive under `init`, still editing the same worktree; two agents in one tree overwrite each other and the loss is silent. After a kill, list the processes, kill every harness child older than the new dispatch, and state in the next brief whether the worktree is clean or carries uncommitted work.
