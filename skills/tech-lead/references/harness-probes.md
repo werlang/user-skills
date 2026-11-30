@@ -9,7 +9,7 @@ fails — never a substitute model the owner did not name.
 | Harness | Probe |
 |---|---|
 | `claude` | `claude -p "diga ok" --model <id> --effort <level>` |
-| `codex` | `codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -m <model> -c model_reasoning_effort="medium" "diga ok"` |
+| `codex` | `codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -m <model> -c model_reasoning_effort="medium" "diga ok" < /dev/null` |
 | `agy` | `agy --model <id> --effort <level> --output-format json --print="Responda apenas: ok"` |
 | `opencode` | `opencode run --auto -m "opencode-go/<model>" "diga ok"` (add `--format json` for a parseable envelope) |
 
