@@ -32,12 +32,13 @@ A family name alone is **not** a model id: `agy --model neon` exits `status: ERR
 its effort level. Read that list, take `<family>` plus the effort the owner named, re-probe — and never report
 the family name as an unavailable model.
 
-**On `agy` the effort is sometimes part of the id, and `--effort` is then refused.** Gemini ids take the flag
-(`--model gemini-4-argon --effort medium`); Claude ids carry it (`--model claude-opus-5-5-medium`) and the same call with
-`--effort medium` exits `invalid model selection …: --effort is not supported for model "claude-opus-5-5"`. Run
-`agy models` and copy the **first column** — the display column (`Gemini 4 Argon (Medium)`) is not an id, and a guessed
-punctuation variant (`claude-opus-5.5-medium`) fails the same way. Two probes settle any new id: the literal one, then the
-opposite effort form.
+**On `agy` the effort can live in the id or in the flag, and it differs by family — probe both forms.** `agy models`
+prints ids **with** the tier suffix (`gemini-4-neon-low`, `gemini-4-neon-medium`) and those run as-is; for Gemini the
+unsuffixed family id plus `--effort low` also answers on this build. Claude ids carry the tier in the id only
+(`claude-opus-5-5-medium`), and the same call with `--effort medium` exits `invalid model selection …: --effort is not
+supported for model "claude-opus-5-5"`. Copy the **first column** of `agy models` — the display column
+(`Gemini 4 Neon (Low)`) is not an id, and a guessed punctuation variant (`claude-opus-5.5-medium`) fails the same way.
+Two probes settle any new id: the suffixed one, then family-plus-flag.
 
 ## Full tech-lead invocation, brief on disk
 
