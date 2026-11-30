@@ -142,6 +142,50 @@ Merge only when the user asks. Unless the repository says otherwise:
 - Resolve conflicts by preserving both sides' intent, rerun validation, and report what was resolved.
 - Delete the merged local branch only when the user agrees. `git branch -d` refuses when the branch tip is a merge commit that reached the base under a different sha, even with identical content: check `git diff --stat <base>...<branch>` — an empty diff means the trees match, so `-D` is safe, and say why in the report instead of leaving a stale branch behind.
 
+## Branch cleanup: collapse the repository to the default branch
+
+A request to "clean the git" / "leave only `main`" means refs — every local and
+remote branch of that repository in every checkout — not history: tags stay,
+commits stay, nothing is squashed. Do it as a measured, reversible operation, never
+as an ad-hoc loop of deletes. Full command sequence:
+[`references/branch-cleanup.md`](references/branch-cleanup.md).
+
+The rules that decide whether a delete is safe, and the ones that cost work when skipped:
+
+1. **Snapshot every ref first.** `git for-each-ref --format='%(objectname) %(refname)' refs/heads refs/remotes`
+   into a dated file, in a durable directory — not the harness scratch dir, which is
+   pruned. Without the SHAs a wrongly deleted unmerged branch is unrecoverable once
+   the remote copy is gone.
+2. **List open pull requests before deleting remote heads.** Deleting a branch that
+   is a PR head closes that PR silently on the server. Report which PRs die with the
+   cleanup (dependency-bot PRs are regenerable; anyone else's are not).
+3. **Classify before deleting.** `git branch -r --merged origin/<default>` is safe.
+   For anything in `--no-merged`, measure containment per tip with
+   `git rev-list --left-right --count <tip>...origin/<default>`: `0<TAB>N` means the
+   branch adds nothing and deleting loses nothing; `N<TAB>0` means real unmerged
+   work — say so and do not delete it without the user's word. Release commits whose
+   content already shipped are usually preserved by their tags.
+4. **Every checkout is cleaned separately.** `git fetch --prune` only drops stale
+   remote-tracking refs; local branches in each clone survive it and reappear on the
+   next push. Enumerate checkouts (`git rev-parse --git-common-dir` per directory),
+   then in each one: checkout the default branch, `git merge --ff-only origin/<default>`,
+   delete the rest.
+5. **Worktrees share one branch namespace.** A worktree of the same repository cannot
+   check out a branch already checked out in the main checkout — `git checkout main`
+   there exits 128 with "already used by worktree". Leave a clean detached worktree at
+   the default branch tip; only separate clones need the checkout step.
+6. **Do not batch destructive git steps behind `set -e` with output suppressed.** The
+   batch aborts at the first refusal with no output and no indication of which step
+   died. Run each step with its output visible, or per-step `echo rc=$?`.
+7. **Leave unreachable extra remotes alone.** A second remote whose host is offline
+   keeps its branches on that host; report it as untouched rather than deleting the
+   remote config or claiming the repository has one branch everywhere.
+8. **Verify by reading the server, not by trusting the delete output.**
+   `git ls-remote --heads origin` must list only the default branch, the tag count must
+   be unchanged, and every checkout's `git rev-parse --short HEAD` must equal the
+   default tip. Report the measured before/after numbers (branches deleted, PRs closed,
+   tags kept), not adjectives.
+
 ## Handoff
 
 Report the delivery tier, branch name (and worktree path, if any), commit hashes and subjects for planned work, validation performed, and any intentionally uncommitted paths. For fast-track work, state that no branch or commit was created. Keep the user’s unrelated changes separate from the task’s commits.
