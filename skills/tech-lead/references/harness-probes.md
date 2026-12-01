@@ -1,17 +1,14 @@
 # Harness probes and role capabilities
 
-Run these before dispatching a role, and again immediately before re-dispatching after a blocker.
-Every probe is one shot, cheapest model call available, and prints the exact refusal text when it
-fails — never a substitute model the owner did not name.
+Use these notes to resolve the assigned model and effort and interpret startup errors.
+Use the [Herdr dispatch steps](../SKILL.md#3-dispatching-through-herdr) for any live agent call,
+including an availability or capability probe. Check the exact refusal text before drawing
+conclusions about quota or auth. Keep the owner's model and effort.
 
 ## One-shot availability probe
 
-| Harness | Probe |
-|---|---|
-| `claude` | `claude -p "diga ok" --model <id> --effort <level>` |
-| `codex` | `codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -m <model> -c model_reasoning_effort="medium" "diga ok" < /dev/null` |
-| `agy` | `agy --model <id> --effort <level> --output-format json --print="Responda apenas: ok"` |
-| `opencode` | `opencode run --auto -m "opencode-go/<model>" "diga ok"` (add `--format json` for a parseable envelope) |
+When an availability probe is needed, start the assigned harness in a named Herdr tab using
+the resolved model and effort and submit a minimal prompt such as “Reply only: ok.”
 
 Unknown model ids arrive by name from the owner (`fable`, `gemini-4-neon-medium`, `gpt-6.2-sol`).
 Probe the literal id; if it fails, quote the error and wait for a replacement instead of picking the
@@ -26,7 +23,7 @@ flags before probing, and echo the resolved form back when confirming the assign
 |---|---|
 | `agy neon low` | `agy --model gemini-4-neon --effort low` |
 | `agy argon medium` | `agy --model gemini-4-argon --effort medium` |
-| `opencode ds 4.1 max` | `opencode run --auto -m "opencode-go/deepseek-v4.1-flash#max"` |
+| `opencode ds 4.1 max` | `opencode -m "opencode-go/deepseek-v4.1-flash#max"` |
 
 A family name alone is **not** a model id: `agy --model neon` exits `status: ERROR` and prints every model with
 its effort level. Read that list, take `<family>` plus the effort the owner named, re-probe — and never report
@@ -44,21 +41,6 @@ Two probes settle any new id: the suffixed one, then family-plus-flag.
 `agy --print` authenticate over a plain ssh call. On macOS the grant is in the login keychain, which refuses
 non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec "agy models"`). A
 refusal there is a transport problem, not an expired login.
-
-## Full tech-lead invocation, brief on disk
-
-```sh
-agy --model gemini-4-neon --effort low --dangerously-skip-permissions \
-    --add-dir "$REPO" --output-format json --log-file "$TMPDIR/techlead.log" \
-    --print="$(<"$TMPDIR/techlead-brief.md")" > "$TMPDIR/techlead.json" 2>"$TMPDIR/techlead.err"
-```
-
-Without `--dangerously-skip-permissions` the run stops on the first tool approval and looks like a stall.
-Keep the brief and artifacts in the runtime's designated scratch directory (`$TMPDIR` in Hermes), not a
-hard-coded `/tmp`. Pass the brief as one quoted prompt argument in the selected harness's syntax: for `agy`,
-glue `--print="…"` to the prompt to avoid flag-swallowing; for Claude Code, use `claude -p "$brief" ...`.
-Run it with `background=true` plus a log file, then confirm the process exists before telling the owner it
-was dispatched.
 
 ## Reading a refusal
 
@@ -91,20 +73,13 @@ was dispatched.
 
 Availability is not capability. A model can answer `ok` and still be unable to act:
 
-- **Tech lead** — needs shell, file writes and the ability to invoke the other two harnesses. Probe
-  with a real command: `agy … --add-dir <repo> --print="Rode no shell: git -C <repo> log --oneline -1 ."`.
+- **Tech lead** — needs shell access and the ability to dispatch downstream roles through Herdr.
+  From the interactive harness, verify repository access with `git log -1 --oneline` and Herdr
+  access with `herdr tab list --workspace "$HERDR_WORKSPACE_ID"`.
 - **Supervisor** — needs to read the tree and run the reproduction. Probe with a read command, and
   keep it read-only in the brief ("writes only `findings.md`").
 - **Worker** — needs writes confined to one worktree. State the worktree path in the brief; a worker
   without one edits the wrong tree.
-
-## `agy` invocation pitfalls
-
-The prompt must be glued to the flag (`--print="…"`); passing it as a separate argument swallows the
-next flag. `--json-schema` requires `--output-format json`, and `--add-dir` is what gives the model
-sight of the repository. The stdout envelope carries `status`, `response`, `duration_seconds`,
-`num_turns` and `usage` — read `duration_seconds` and the tail of `response` to detect a run that
-stopped mid-delegation instead of trusting `status: SUCCESS`.
 
 ## Killing and sweeping
 

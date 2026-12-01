@@ -1,11 +1,9 @@
 # Tech-lead brief (template)
 
-Copy to the runtime's designated scratch directory (in Hermes, `$TMPDIR/techlead-brief-<job>.md`), fill the
-placeholders, and pass its contents as one quoted prompt argument using the chosen harness's syntax. For
-Claude Code: `brief=$(<"$TMPDIR/techlead-brief-<job>.md"); claude -p "$brief" ...`; for `agy`, glue the
-prompt to `--print="…"`. Do not hard-code `/tmp` when the runtime provides a scratch path. Keep the section
-headings: the tech lead returns its report in the same order, and a brief that asks for all of them gets all
-of them.
+Fill the placeholders in a copy in the runtime's scratch directory. Open the tech lead's
+interactive harness in its named Herdr tab using the [dispatch steps](../SKILL.md#3-dispatching-through-herdr).
+Then send the filled brief as one quoted argument to `herdr agent prompt <name> "$brief"`.
+Keep the headings so the tech lead can report in the requested order.
 
 ---
 
@@ -33,8 +31,13 @@ código.
 teria de checar. Inclua as fontes externas consultadas e o que foi medido, não o que se supõe.>
 
 # Suas restrições
-- **Não implemente.** Delegue ao supervisor (`<invocação exata>`), que dirige o worker (`<invocação exata>`), com escrita
-  confinada a `<worktree>`.
+- **Não implemente.** Delegue ao supervisor (`<harness, modelo, effort>`), que dirige o worker
+  (`<harness, modelo, effort>`), com escrita confinada a `<worktree>`.
+- Abra cada supervisor, worker e revisor em uma aba própria, nomeada, do Herdr. Inicie o
+  harness interativo na aba, confirme que recebeu a tarefa e informe o título e o ID da aba.
+  Mantenha a aba aberta para o diretor acompanhar. Inclua esta regra em cada delegação.
+  Não use subagentes internos (inclusive no `agy`) nem processos headless. Se o Herdr não estiver
+  disponível, informe o impedimento e suspenda a delegação.
 - Gate antes de merge: <build, testes, goldens>; regravar artefato de gate exige justificativa por arquivo no diff.
 - Git: <política do repo — branch curta, ff-only, sem PR>; nunca force-push em `main`.
 - Não tocar em outros repositórios. Não imprimir segredo algum.

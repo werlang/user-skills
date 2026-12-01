@@ -96,6 +96,11 @@ driving it. Use [`herdr`](../herdr/SKILL.md) for Herdr-managed panes.
 
 ## 2. Brief before you spawn
 
+For a [tech-lead dispatch](../tech-lead/SKILL.md#3-dispatching-through-herdr), use its Herdr
+tab workflow for every worker and reviewer. That workflow governs launch, prompt submission,
+waiting, and reporting the tab to the owner. Apply it before the general transport options
+below, and carry the same rule into every downstream brief.
+
 Write the brief first; the template is in
 [`references/brief.md`](references/brief.md). Its eight fields are required.
 

@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [orchestration, delegation, tech-lead, authority, escalation]
-    related_skills: [supervisor, git-change-workflow, code-review]
+    related_skills: [herdr, supervisor, git-change-workflow, code-review]
 ---
 
 # Tech lead
@@ -57,11 +57,35 @@ Echo the three back in one line and wait for the owner's confirmation before dis
 
 A generic continuation after a clarification that offered multiple choices is not a selection among them. Proceed only with reversible work independent of the unanswered choices; do not infer a model substitution, merge, tag, or release.
 
-**A role corrected after dispatch means killing the run.** Kill the harness process (the wrapper, the timeout and the CLI child — all three) and re-dispatch with the corrected brief; a job decided on the wrong worker has to be redone anyway, and its output only invites being trusted. Never let it finish "since it is already running".
+**A role corrected after dispatch means stopping the run.** Interrupt the assigned agent in its Herdr tab, verify that its work stopped, then dispatch the corrected assignment using the same tab workflow.
 
-## 3. Dispatching the tech lead
+## 3. Dispatching through Herdr
 
-Make one non-interactive call to the chosen harness/model with the chosen effort, carrying:
+**Herdr is the only dispatch path for this workflow.** Launch each delegated agent (tech lead,
+supervisor, worker, or reviewer) as its own interactive harness in a dedicated, named Herdr tab
+that the director can switch to and watch live. Apply this at every level of delegation, including
+inside Antigravity (`agy`). Never substitute a harness-native subagent, a background or headless
+launch, or a split in another agent's tab. Carry this rule in every brief, including briefs that
+invoke the supervisor or code-review skills.
+
+1. Read the [Herdr skill](../herdr/SKILL.md). Check `HERDR_ENV=1` and confirm the inherited
+   workspace is reachable. If Herdr is unavailable, or it cannot launch the assigned harness
+   interactively with the requested model and effort, report the blocker. Stop dispatch there.
+2. Use `herdr tab` to check the installed syntax, then `herdr tab create` to create a tab in the
+   caller's workspace. Name it for the job and role, set the assigned working directory, and
+   preserve the director's current focus. Record the returned tab ID and
+   `.result.root_pane.pane_id`.
+3. Run `herdr agent` to resolve the supported kind for the assigned harness. For `agy`, select the
+   Antigravity kind shown by the installed CLI. Start it in the returned root pane with
+   `herdr agent start <name> --kind <kind> --pane <pane-id>`, passing verified native model and
+   effort arguments after `--` where needed. Once ready, submit the brief with
+   `herdr agent prompt <name> "$brief"` as the first task message.
+4. Confirm the matching tab with `herdr tab list --workspace "$HERDR_WORKSPACE_ID"` and inspect the
+   agent's state and output with `herdr agent get` and `herdr agent read`. Verify the task actually
+   started or returned a result before calling it dispatched. Tell the director the tab title
+   and ID, harness, model, and effort so they can switch to the tab. Leave it open for inspection.
+
+The tech-lead brief carries:
 
 - The owner's request verbatim, repository, and working directory.
 - The **verified state**, labelled "verified in this session — do not re-discover": what already passed with numbers, commit ids, worktree paths and known-broken pieces. Without it the tech lead spends its budget re-running gates that are already green.
@@ -72,7 +96,8 @@ Carry the owner's Git restrictions into the delegation; use [git-change-workflow
 
 Concrete probe and capability commands per harness — including how to tell a real quota refusal from a concurrent-session refusal, and which roles need shell access: `references/harness-probes.md`.
 
-A brief that carries all of the above in the order a reviewer needs it: `templates/techlead-brief.md`. Copy it, fill the placeholders, and pass the file as one argument — the template also states why each section exists, which is what turns "have a look at this" into findings with a disposition.
+Fill out [the brief template](templates/techlead-brief.md) and pass its contents as one quoted
+argument to `herdr agent prompt`.
 
 Scripts that enforce "one agent per tree" and "publishing has one door" (lock + pid registry, git hooks, approval bound to the sha, deploy record): `references/delegation-harness.md`.
 
@@ -98,13 +123,11 @@ adjectives. If a section or the acceptance command is missing, name what is miss
 filling it in. The assistant does not re-run the gate, re-adjudicate the review, or open another
 round on its own — it delivers, and only escalates what the tech lead marked as needing the director.
 
-**A confirmed dispatch is still in-flight work, not a deliverable.** Keep its process/session ID
-and output/status paths until the selected tech lead exits and returns its report; a start
-acknowledgment proves only dispatch, so do not end the response with a progress note while the job
-is active. Follow its completion notification or a blocking wait. If a wait times out while the
-process remains live and completion notification is enabled, leave it in flight and do independent
-work instead of polling repeatedly. After exit, inspect the result envelope/log and worktree; a
-progress summary or an unrelated run's report is not the authorized tech lead's conclusion.
+Keep the tab ID, pane ID, and agent name through delivery. Use `herdr agent wait` and
+`herdr agent read` to collect the final report and confirm completion against the assigned
+worktree. A settled Antigravity state alone does not establish completion. Check the report
+and the status of any visible downstream tabs. If a wait times out, inspect the existing tab
+before retrying the wait or sending input.
 
 ## 6. Escalation is a closed list
 
@@ -163,11 +186,15 @@ One line per step, or every ~15 minutes: what changed, the evidence, what is nex
 
 **Kill a run by exact PID, never by pattern.** `pkill -f <script>` matches the invoking shell's own command line and takes the session down with it, and killing the launching shell leaves the `timeout` wrapper and the harness child running. Read the PIDs from `ps -eo pid,etime,args`, kill the wrapper and the child, and confirm with `ps -p <pid>` before reporting the run stopped.
 
-**Sweep the orphans before dispatching the next round.** A killed tech-lead run leaves the worker CLI it spawned (`opencode run …`, `codex exec …`) alive under `init`, still editing the same worktree, and leaves any one-off `docker run` container it launched running inside `dockerd` even after the `docker` CLI client dies; two agents or a lingering test container on one tree overwrite work and skew gates silently. After a kill, list the processes and `docker ps`, kill every harness child older than the new dispatch plus any one-off validation container mounted on that tree, and state in the next brief whether the worktree is clean or carries uncommitted work.
+**Check downstream work after interrupting a role.** Inspect the recorded Herdr tabs for that
+dispatch and stop any downstream agent still working on the assigned tree before reusing it.
+Check for remaining validation processes owned by the interrupted run. Record any
+uncommitted work in the next brief.
 
 **A run that vanished after a machine reboot produced nothing, and its leftovers are not a result.** The envelope, the log and the started marker all live in `/tmp`, which a reboot wipes, while the worktree keeps every edit the worker had made. Check `uptime -p` and `who -b` before concluding "the run failed": a boot inside the run's window plus no wrapper process (`ps -p <pid>`) means the round ended without a report, so the dirty files are uncommittable. Re-dispatch rather than discard, and put the facts in the brief — reboot time, the files still dirty, the `EXIT` that was never written — so the tech lead decides keep, finish or `git checkout -- .` instead of re-deriving the state.
 
-**A tech-lead run that ends `status: SUCCESS` with a progress log stopping mid-sentence exhausted its own time budget.** The JSON envelope still says success, with a large `duration_seconds` and `num_turns: 1`, while the response ends in "awaiting the worker". Read the envelope fields and the tail before concluding anything, then resume from what the branch, the commits and the findings file already hold — a fresh brief that re-runs the finished stages throws away the whole round.
+**A progress message is insufficient for delivery.** If the tech lead stops at “awaiting the
+worker,” inspect the worker's Herdr tab and resume from the verified branch, commits, and findings.
 
 ## 9. Anti-patterns
 
