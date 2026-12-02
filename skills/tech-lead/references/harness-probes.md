@@ -39,7 +39,7 @@ Two probes settle any new id: the suffixed one, then family-plus-flag.
 
 **Where `agy` can be probed from depends on the host.** On a Linux host (verified on the rpi5) `agy models` and
 `agy --print` authenticate over a plain ssh call. On macOS the grant is in the login keychain, which refuses
-non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec "agy models"`). A
+non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec agy models`). A
 refusal there is a transport problem, not an expired login.
 
 ## Reading a refusal
@@ -75,7 +75,7 @@ Availability is not capability. A model can answer `ok` and still be unable to a
 
 - **Tech lead** — needs shell access and the ability to dispatch downstream roles through Herdr.
   From the interactive harness, verify repository access with `git log -1 --oneline` and Herdr
-  access with `herdr tab list --workspace "$HERDR_WORKSPACE_ID"`.
+  access with `herdr-app ls` on desktop or `herdr tab list --workspace "$HERDR_WORKSPACE_ID"` in the TUI.
 - **Supervisor** — needs to read the tree and run the reproduction. Probe with a read command, and
   keep it read-only in the brief ("writes only `findings.md`").
 - **Worker** — needs writes confined to one worktree. State the worktree path in the brief; a worker

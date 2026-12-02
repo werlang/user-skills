@@ -85,14 +85,13 @@ logical change each, unless the user's or project's rules say otherwise.
 2. Re-run the validation command on the work branch.
 3. Remove each worktree (`git worktree remove`), delete each merged worker
    branch (`git branch -d`), and run `git worktree prune`.
-4. Close the watcher and worker terminals you created.
+4. Close the watcher and any worker or reviewer tabs you created, unless the brief calls for keeping the tabs open.
 5. Delete the status file only after the report below is delivered.
 
 The work branch stays unmerged into the user's branch and is not pushed. Integrating
 it is the user's decision.
 
-Read the installed terminal CLI's manual (`hc --skill`, `herdr --help`) before
-driving it. Use [`herdr`](../herdr/SKILL.md) for Herdr-managed panes.
+Read the [Herdr skill](../herdr/SKILL.md#choose-the-interface) before dispatch. For a desktop job, reuse its space ID and open a dedicated worker tab at the assigned worktree with `herdr-app do tab.new`. Track the returned terminal through `hc`. For an inherited TUI job, use the `herdr tab` and `herdr agent` commands.
 
 ## 2. Brief before you spawn
 
@@ -138,8 +137,7 @@ violation, which costs a full round for one sentence you could have written.
 
 Deliver the brief as the worker's **first message**. A send to a booting agent
 can be dropped, and a CLI that self-updates on start eats the first Enter, so the
-text can sit in the input box looking delivered. Send the text, send Enter as its
-own keystroke, then confirm the agent is working: a first `working:` line in the
+text can sit in the input box looking delivered. Use the selected transport’s prompt submission command. Both `hc send` and `herdr agent prompt` submit with Enter. Confirm the agent is working: a first `working:` line in the
 status file, or a visible working state. Do not count an unconfirmed dispatch as
 a started job. Choose the model at dispatch, not after round one.
 
@@ -206,7 +204,7 @@ can be appended to the input and skipped; the pane then writes `accepted:` as if
 nothing arrived. Re-open it — append `rejected: <n> open — <the unanswered
 findings>` and drive one more round — and never defend the acceptance by citing
 the suite that was green for the smaller scope. Two habits prevent it: send
-findings only when `hc get` reports the pane idle, and re-read the status tail
+findings when the selected Herdr transport reports the agent idle, and re-read the status tail
 after every verdict rather than trusting the screen that scrolled.
 
 Demand proof by action when a claim is hard to verify: "type into the field
@@ -295,9 +293,7 @@ load) and make its acceptance the reproduction of the duplicate on the pre-fix
 tree. A finding that returns three times with the same root is a signal to
 re-read your own brief, not to send a fourth patch.
 
-Targets are fixed too. Label the worker's terminal at spawn (`hc label <t>
-task=<id>`). Check the label with `hc get <t>` before each send and refuse to send
-on a mismatch. Touch only your own tabs and panes.
+Pin each target at launch. On desktop use `hc label <terminal> task=<id>` and verify it with `hc get <terminal>` before each send. On TUI use `herdr agent get` to verify the recorded agent name and pane. Stop on a mismatch.
 
 ## Model allocation
 
@@ -370,8 +366,7 @@ mid-round instead of being cut up front.
 ## Report to the human
 
 State the outcome, the work branch and its commits, the evidence you ran
-yourself, and what you did **not** verify. Confirm the cleanup: no worktree,
-worker branch, terminal, or status file of this job remains. Never narrate
+yourself, and what you did **not** verify. Report any worktree, branch, terminal or status file retained for inspection or handoff. Never narrate
 waiting. If you did not open, run, or read something, say so in one line.
 
 **"Is it ready?" is answered against a written definition, never a percentage.**

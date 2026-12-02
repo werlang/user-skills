@@ -2,7 +2,7 @@
 
 Fill the placeholders in a copy in the runtime's scratch directory. Open the tech lead's
 interactive harness in its named Herdr tab using the [dispatch steps](../SKILL.md#3-dispatching-through-herdr).
-Then send the filled brief as one quoted argument to `herdr agent prompt <name> "$brief"`.
+Submit the filled brief as the first message using the desktop or TUI procedure in those steps.
 Keep the headings so the tech lead can report in the requested order.
 
 ---

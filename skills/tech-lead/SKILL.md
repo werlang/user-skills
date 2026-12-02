@@ -66,22 +66,10 @@ inside Antigravity (`agy`). Never substitute a harness-native subagent, a backgr
 launch, or a split in another agent's tab. Carry this rule in every brief, including briefs that
 invoke the supervisor or code-review skills.
 
-1. Read the [Herdr skill](../herdr/SKILL.md). Check `HERDR_ENV=1` and confirm the inherited
-   workspace is reachable. If Herdr is unavailable, or it cannot launch the assigned harness
-   interactively with the requested model and effort, report the blocker. Stop dispatch there.
-2. Use `herdr tab` to check the installed syntax, then `herdr tab create` to create a tab in the
-   caller's workspace. Name it for the job and role, set the assigned working directory, and
-   preserve the director's current focus. Record the returned tab ID and
-   `.result.root_pane.pane_id`.
-3. Run `herdr agent` to resolve the supported kind for the assigned harness. For `agy`, select the
-   Antigravity kind shown by the installed CLI. Start it in the returned root pane with
-   `herdr agent start <name> --kind <kind> --pane <pane-id>`, passing verified native model and
-   effort arguments after `--` where needed. Once ready, submit the brief with
-   `herdr agent prompt <name> "$brief"` as the first task message.
-4. Confirm the matching tab with `herdr tab list --workspace "$HERDR_WORKSPACE_ID"` and inspect the
-   agent's state and output with `herdr agent get` and `herdr agent read`. Verify the task actually
-   started or returned a result before calling it dispatched. Tell the director the tab title
-   and ID, harness, model, and effort so they can switch to the tab. Leave it open for inspection.
+1. Read the [Herdr skill](../herdr/SKILL.md#choose-the-interface). Use the desktop app CLI when the job lives in a desktop space, including from a shell without `HERDR_ENV`. Use `herdr tab` and `herdr agent` for an inherited TUI session that passes the `HERDR_ENV=1` check.
+2. Reuse the job's desktop space by ID. If a new space is authorized, use the Herdr skill's `space.new` procedure. Each delegated role gets a named interactive tab in that space, with the assigned worktree and focus preserved. In the TUI, use the caller's workspace and `herdr tab create`.
+3. Resolve the exact model and effort in the harness before launching. Use the desktop `argv` array or the TUI's `herdr agent start` native arguments. Supply the brief as the first message using the transport in the Herdr skill.
+4. Verify launch and submission with the matching Herdr status and read commands. Report the tab title and ID, terminal or pane ID, harness, model and effort. Keep the tabs available for inspection. If both applicable transports are unavailable, report the exact blocker.
 
 The tech-lead brief carries:
 
@@ -94,8 +82,7 @@ Carry the owner's Git restrictions into the delegation; use [git-change-workflow
 
 Concrete probe and capability commands per harness — including how to tell a real quota refusal from a concurrent-session refusal, and which roles need shell access: `references/harness-probes.md`.
 
-Fill out [the brief template](templates/techlead-brief.md) and pass its contents as one quoted
-argument to `herdr agent prompt`.
+Fill out [the brief template](templates/techlead-brief.md) and pass its contents as one argument to the chosen transport.
 
 Scripts that enforce "one agent per tree" and "publishing has one door" (lock + pid registry, git hooks, approval bound to the sha, deploy record): `references/delegation-harness.md`.
 
@@ -121,9 +108,7 @@ adjectives. If a section or the acceptance command is missing, name what is miss
 filling it in. The assistant does not re-run the gate, re-adjudicate the review, or open another
 round on its own — it delivers, and only escalates what the tech lead marked as needing the director.
 
-Keep the tab ID, pane ID, and agent name through delivery. Use `herdr agent wait` and
-`herdr agent read` to collect the final report and confirm completion against the assigned
-worktree. A settled Antigravity state alone does not establish completion. Check the report
+Keep the tab ID and the terminal or pane identity through delivery. Use the matching Herdr wait and read commands to collect the report and confirm completion against the assigned worktree. A settled Antigravity state alone does not establish completion. Check the report
 and the status of any visible downstream tabs. If a wait times out, inspect the existing tab
 before retrying the wait or sending input.
 
