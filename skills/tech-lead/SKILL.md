@@ -28,7 +28,7 @@ the moment an implementation request lands, before touching the tree.
 
 ## 1. The shape
 
-director (owner) → assistant (this session, cheap model) → tech lead (separate, strong model) → supervisor → worker
+director (owner) → assistant (this session, cheap model) → tech lead (current session when assigned by the director, otherwise a separate agent) → supervisor → worker
 
 - **Director:** owns intent, priority, acceptance, and the decisions on the escalation list.
 - **Assistant:** collects parameters, dispatches, and delivers the report; decides nothing.
@@ -39,9 +39,7 @@ director (owner) → assistant (this session, cheap model) → tech lead (separa
 **Resolve the layer before the design.** A tool, model or CLI the director names while talking
 about the agents belongs to the agent layer, not to the product: promoting a developer tool (an
 agent CLI, a personal login, a self-updating binary) into the product runtime is a scope error, and
-the director reads it as not listening. State which layer is being changed before changing it. The
-assistant routes every technical decision to the separate tech lead and never becomes the lead
-itself; these layers exist so a cheap conversation never owns an expensive decision.
+the director reads it as not listening. State which layer is being changed before changing it. When the director assigns this session as tech lead, take responsibility for job decisions and dispatch the supervisor. Use the current session’s assigned model and effort.
 
 ## 2. Before anything is dispatched: the three assignments
 
@@ -53,7 +51,7 @@ On engagement, always ask for all missing role assignments in one message, listi
 
 Each assignment uses `[harness] [model] [effort]`. Do not ask role-by-role across turns or propose a default menu unless the owner requests one. If the message already names all three, echo them in one line and proceed. Resolve all three before dispatch; never silently substitute a model. If a chosen harness/model is unavailable, report the blocker and wait for the owner's replacement.
 
-Echo the three back in one line and wait for the owner's confirmation before dispatching — a line, not a form. The owner carries the assignment in his head and will correct a role the instant he sees it written down.
+Echo the three resolved assignments before dispatch. An explicit assignment of all three roles authorizes dispatch. Ask only when an assignment is missing or ambiguous.
 
 A generic continuation after a clarification that offered multiple choices is not a selection among them. Proceed only with reversible work independent of the unanswered choices; do not infer a model substitution, merge, tag, or release.
 
