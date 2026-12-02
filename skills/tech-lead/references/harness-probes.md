@@ -23,7 +23,8 @@ flags before probing, and echo the resolved form back when confirming the assign
 |---|---|
 | `agy neon low` | `agy --model gemini-4-neon --effort low` |
 | `agy argon medium` | `agy --model gemini-4-argon --effort medium` |
-| `opencode ds 4.1 max` | `opencode -m "opencode-go/deepseek-v4.1-flash#max"` |
+| `codex sol medium` | `codex -m gpt-6.2-sol -c 'model_reasoning_effort="medium"'` on the installation whose model catalog maps Sol to GPT-6.2-Sol |
+| `opencode ds 4.1 max` | `opencode mini -m "opencode-go/deepseek-v4.1-flash#max"` on builds whose `mini --help` lists `-m` |
 
 A family name alone is **not** a model id: `agy --model neon` exits `status: ERROR` and prints every model with
 its effort level. Read that list, take `<family>` plus the effort the owner named, re-probe — and never report
