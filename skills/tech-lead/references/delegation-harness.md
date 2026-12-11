@@ -56,7 +56,7 @@ nenhum. Ele move `master` silenciosamente. Por isso a trava de verdade é a de p
 ## 3. `ops/deploy.sh` — a única porta para produção
 
 ```sh
-ops/deploy.sh --approve <sha> --verdict APPROVE --reviewer "<modelo do supervisor>"
+ops/deploy.sh --approve <sha> --verdict APPROVE --reviewer "<modelo do revisor>"
 AGENT_ROLE=tech-lead ops/deploy.sh
 ```
 
@@ -83,6 +83,6 @@ Detalhes que já custaram tempo:
 
 ## 4. Convenção de findings
 
-O supervisor escreve **um** arquivo de veredito por rodada, no diretório da rodada, com contagem explícita
+O revisor escreve **um** arquivo de veredito por marco, no diretório da rodada, com contagem explícita
 (`APPROVE` / `REJECT — N altos, M médios, K baixos`), cada achado com `arquivo:linha`, cenário de uso e critério de
 aceite. Achado sem reprodução executada é opinião; o gate só lê o arquivo.

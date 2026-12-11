@@ -38,7 +38,7 @@ fail -> is test wrong? NO -> fix impl
                         -> independent reviewer approves -> Designer updates -> re-freeze -> rerun
 ```
 
-Log in the PR description when present and in the round record maintained by `supervisor`; follow `git-change-workflow` for delivery. Never edit authoritative to green.
+Log in the PR description when present and in the round record (the task status file) maintained by `tech-lead`; follow `git-change-workflow` for delivery. Never edit authoritative to green.
 
 ## Designer → Reviewer checklist
 

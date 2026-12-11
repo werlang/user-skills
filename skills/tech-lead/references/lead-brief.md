@@ -1,7 +1,7 @@
 # Tech-lead brief (template)
 
 Fill the placeholders in a copy in the runtime's scratch directory. Open the tech lead's
-interactive harness in its named Herdr tab using the [dispatch steps](../SKILL.md#3-dispatching-through-herdr).
+interactive harness in its named Herdr tab using the [dispatch steps](../SKILL.md#5-dispatch-herdr-is-the-only-path).
 Submit the filled brief as the first message using the desktop or TUI procedure in those steps.
 Keep the headings so the tech lead can report in the requested order.
 
@@ -10,8 +10,8 @@ Keep the headings so the tech lead can report in the requested order.
 # Papel: TECH LEAD (não implemente)
 
 <One line: what the owner decided, in his words. E.g. "opção 1 — fechar como está, mas o que foi feito precisa ser revisto".>
-Sua função: planejar, decidir, delegar a implementação ao supervisor, e julgar o que já está na branch. Você não escreve
-código.
+Sua função: planejar, decidir, delegar a implementação aos workers, e julgar o que já está na branch. Você não escreve
+código. Siga o skill `tech-lead` (topologia, orçamentos, regras de parada, vigia de 30 min).
 
 # Repositório e diretório
 - Repo: `<owner>/<repo>`, worktree `<absolute path>` (é onde você está). `gh` autenticado como `<login>`.
@@ -31,9 +31,13 @@ código.
 teria de checar. Inclua as fontes externas consultadas e o que foi medido, não o que se supõe.>
 
 # Suas restrições
-- **Não implemente.** Delegue ao supervisor (`<harness, modelo, effort>`), que dirige o worker
-  (`<harness, modelo, effort>`), com escrita confinada a `<worktree>`.
-- Abra cada supervisor, worker e revisor em uma aba própria, nomeada, do Herdr. Inicie o
+- **Não implemente.** Delegue aos workers (`<harness, modelo, effort>`), com escrita confinada a `<worktree>`;
+  revisor de marco: `<harness, modelo, effort>` (família diferente). Supervisor: `<nenhum | harness, modelo, effort e trilha>`.
+- **Orçamento e parada:** definição de pronto em `<plan.md>`; no máximo `<3>` rodadas por tarefa; uma revisão por merge de
+  marco; só achados altos (erro visível ao usuário, perda de dados, segurança, crash) ganham rodada de correção; o resto
+  vai para `<debt.md>`/`LIMITS`; nenhuma infraestrutura de teste nova sem linha no ratchet ledger; combinações arriscadas
+  fora do escopo são recusadas com mensagem clara.
+- Abra cada worker, revisor e supervisor em uma aba própria, nomeada, do Herdr. Inicie o
   harness interativo na aba, confirme que recebeu a tarefa e informe o título e o ID da aba.
   Mantenha a aba aberta para o diretor acompanhar. Inclua esta regra em cada delegação.
   Não use subagentes internos (inclusive no `agy`) nem processos headless. Se o Herdr não estiver
@@ -42,9 +46,9 @@ teria de checar. Inclua as fontes externas consultadas e o que foi medido, não 
 - Git: <política do repo — branch curta, ff-only, sem PR>; nunca force-push em `main`.
 - Não tocar em outros repositórios. Não imprimir segredo algum.
 - Publicação: tag `<vX.Y.Z>`, assets `<nomes>`, e o que **não** pode ir para o ar.
-- **É decisão SUA, não do assistente**: o desenho (que caminho técnico seguir), os estados que o produto distingue, os
-  textos de cada um, se algum deixa de ser tratado como erro, se passa por i18n, e o que entra na documentação. O
-  assistente só carrega fato medido e decisão do diretor; escolha e registre o trade-off.
+- **É decisão SUA, não de quem abriu esta aba**: o desenho (que caminho técnico seguir), os estados que o produto distingue, os
+  textos de cada um, se algum deixa de ser tratado como erro, se passa por i18n, e o que entra na documentação. Quem
+  abriu esta aba só carrega fato medido e decisão do diretor; escolha e registre o trade-off.
 
 # O que o diretor espera de volta
 Relatório em `<idioma>`, gravado em `<caminho do relatório>`, com estas seções, nesta ordem:

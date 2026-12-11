@@ -1,7 +1,7 @@
 # Harness probes and role capabilities
 
 Use these notes to resolve the assigned model and effort and interpret startup errors.
-Use the [Herdr dispatch steps](../SKILL.md#3-dispatching-through-herdr) for any live agent call,
+Use the [Herdr dispatch steps](../SKILL.md#5-dispatch-herdr-is-the-only-path) for any live agent call,
 including an availability or capability probe. Check the exact refusal text before drawing
 conclusions about quota or auth. Keep the owner's model and effort.
 
@@ -77,7 +77,7 @@ Availability is not capability. A model can answer `ok` and still be unable to a
 - **Tech lead** — needs shell access and the ability to dispatch downstream roles through Herdr.
   From the interactive harness, verify repository access with `git log -1 --oneline` and Herdr
   access with `herdr-app ls` on desktop or `herdr tab list --workspace "$HERDR_WORKSPACE_ID"` in the TUI.
-- **Supervisor** — needs to read the tree and run the reproduction. Probe with a read command, and
+- **Reviewer or supervisor seat** — needs to read the tree and run the reproduction. Probe with a read command, and
   keep it read-only in the brief ("writes only `findings.md`").
 - **Worker** — needs writes confined to one worktree. State the worktree path in the brief; a worker
   without one edits the wrong tree.
