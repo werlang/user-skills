@@ -58,6 +58,10 @@ substitute a model: an unavailable one is a blocker reported with the probe outp
 (`references/harness-probes.md`). A role corrected after dispatch means stopping that agent, verifying it
 stopped, and relaunching. A model the owner names belongs to the agents, never to the product runtime.
 
+**A fallback the owner granted in advance is not a silent substitution.** When he names it with the condition
+("when X runs out, switch to Y"), probe Y and switch without re-asking when X hits quota; if Y is also in
+cooldown, schedule a single continuation for whichever harness resets earliest, with a 2–3 minute buffer.
+
 ## 2. Kickoff, before the first worker types
 
 Write `state/plan.md` (or the project's equivalent) with, at minimum:
@@ -171,6 +175,14 @@ deferred, by severity). 7. **Needs the owner** (or "none"). 8. **What is live** 
 
 "Is it ready?" is answered against the definition of done, never a percentage. A plan is never reported as
 proof.
+
+**Re-run the lead's cheap gate on the delivered branch and report both counts.** A build plus unit suite that
+finishes in seconds turns the lead's pass/fail from a claim into a measurement, and that branch is what will be
+merged; if the numbers differ, the discrepancy is the finding. The assistant delivering a report may re-run that
+gate — re-adjudicating the review and opening another round stay with the tech lead. When the re-run's only red
+test is declared pre-existing, read the assertion and `git show --stat` the commit that last changed the source it
+asserts on: a stale expectation invalidated by a later feature commit means the suite is not green, and it
+belongs in the delivery. Details: [`references/evidence.md`](references/evidence.md#delivery-re-run).
 
 ## References
 

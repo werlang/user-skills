@@ -101,6 +101,26 @@ nothing — the row action emits `data-action="edit"` and the cached script is s
   places (below the mobile breakpoint the row lives in one tab and the form in another, so the click
   fills a form off-screen — carrying the user there is part of the action).
 
+## Text that must truncate needs a shrinkable box
+
+An ellipsis is a property of the box, not of the string, so the box has to be allowed to get smaller than the
+text — on every breakpoint, not just the one you looked at.
+
+- **Give a flex/grid child `min-inline-size: 0` before trusting `text-overflow: ellipsis`.** In Chrome
+  `overflow: clip` does **not** zero the automatic minimum size of a flex item (`overflow: hidden` does), so a
+  label with `white-space: nowrap` keeps its full content width, never ellipsizes, and drags the whole
+  `documentElement.scrollWidth` past `clientWidth`: every phone then renders the layout cut or scaled, and the
+  screenshot reads as "cramped" rather than "broken". Set the minimum on the child that carries the text, and
+  verify with `scrollWidth === clientWidth` at 320/360/390/412, not by eye.
+- **A label that must fit both a name and a number needs one truncating child, not a wrapping parent.** Put
+  `overflow` + `text-overflow` on the inner span and keep the icon outside it, so the icon never shrinks and the
+  text is the only thing that gives.
+- **A full-width note does not belong in a cell that reserves room for icons.** A row whose status cell keeps
+  `padding-inline-end` for its action buttons will wrap any note rendered inside it into a narrow column; put
+  the note in the row-wide block (span the grid track, or the message cell) instead of tuning its font size.
+- **Reproduce the reporter's string.** Longest real contact name, longest message, the note under the status —
+  a placeholder like "Name" hides exactly the overflow the complaint is about.
+
 ## Offline-first: the queue is the feature, not a cache
 
 When a screen must work with the network down, the storage layer is product code and gets product

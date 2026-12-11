@@ -32,6 +32,10 @@ Set a different threshold in the brief when a task is known to be slow.
 - Before a known wall, update `state/lead-handoff.md` ([`kickoff.md`](kickoff.md#handoff-file)).
 - Record the reset time verbatim. Schedule the wake at that **absolute** ISO time with timezone plus 3
   minutes; compound relative strings (`3h53m`) are rejected by single-unit schedulers.
+- **Before cancelling or replacing a scheduled resume because the primary harness recovered, read the
+  scheduler's job history, `git log -1` and the running processes.** A job whose scheduled time already passed may
+  have executed: it advanced `HEAD` or left dirty worktrees and status files that the next brief must build on,
+  not overwrite.
 - On wake: `date`, probe and resume in the same step (a reset read minutes ago is stale). Resume **every**
   agent that stopped; none of them resumes on its own after a limit or a network error. Then run the watch
   once immediately.
@@ -42,6 +46,11 @@ Set a different threshold in the brief when a task is known to be slow.
 
 - **Kill by exact PID, never by pattern.** `pkill -f <script>` matches the invoking shell. Read PIDs with
   `ps -eo pid,etime,args`, kill the wrapper and the harness child, confirm with `ps -p <pid>`.
+- **`ps` truncates long command lines to the terminal width, so a pattern-based kill silently misses the tail it
+  was looking for.** `ps -eo pid,args` cut at ~80 columns hides the `--add-dir <worktree>` argument, the loop kills
+  nothing and the report says "no survivors" while the old agent keeps writing the tree. Use
+  `ps -eo pid,ppid,args -ww`, `pgrep -af`, or `tr '\0' ' ' < /proc/<pid>/cmdline`, and after killing list the
+  survivors again in the same wide form — the kill is only proven by the second listing.
 - After interrupting a role, check its Herdr tabs and stop any downstream agent still working on the tree;
   record uncommitted work in the next brief.
 - **After a quota cut with pre-seeded worker trees,** diff each tree against its seed

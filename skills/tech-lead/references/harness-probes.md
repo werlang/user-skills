@@ -38,10 +38,34 @@ supported for model "claude-opus-5-5"`. Copy the **first column** of `agy models
 (`Gemini 4 Neon (Low)`) is not an id, and a guessed punctuation variant (`claude-opus-5.5-medium`) fails the same way.
 Two probes settle any new id: the suffixed one, then family-plus-flag.
 
-**Where `agy` can be probed from depends on the host.** On a Linux host (verified on the rpi5) `agy models` and
-`agy --print` authenticate over a plain ssh call. On macOS the grant is in the login keychain, which refuses
-non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec agy models`). A
-refusal there is a transport problem, not an expired login.
+**Where `agy` can be probed from depends on the host — try plain ssh before routing through Herdr.** On Linux
+(verified on the rpi5) `agy models` and `agy --print` authenticate over a plain ssh call. On macOS the grant lives
+in the login keychain, which *can* refuse non-interactive access, but `ssh mac 'agy --model … --print="…"'` has
+also answered `status: SUCCESS` on the same build: probe that way first, and fall back to the GUI session via
+Herdr (`hc exec "agy models"`) only when ssh itself refuses or prints an auth/keychain error. A refusal there is
+a transport problem, not an expired login — and do not present the Herdr workaround as required after ssh worked.
+
+## Launching a role on another host
+
+When the owner names the machine ("corrija no mac", "no WSL"), the harness, the brief and the tree all live
+there; the tab that runs the role is opened on that host (`herdr-core connect` over ssh), and only the ssh call
+runs from here. The platform lessons that cost rounds:
+
+- **macOS ships no `timeout`.** `timeout 120 agy …` exits `command not found`; use the harness's own
+  `--print-timeout`, or `gtimeout` when coreutils is installed.
+- **Never inline a multi-kilobyte brief as an ssh argument.** Nested quotes collapse through the local shell, the
+  harness prints its usage, and the usage dump reads like a bad flag — check the first lines of the log, not the tail.
+  Write the brief to a file on the host, in one quoted heredoc.
+- **Re-declare the run directory inside the launcher script.** The heredoc that wrote the script does not export it;
+  a `set -u` script dies before the harness starts and the run looks like it never launched.
+- **Keep briefs, logs and artifacts in the runtime's designated scratch directory**, not a hard-coded `/tmp`: it is
+  wiped by a reboot and pruned on a schedule, and the round then has nothing to resume from. Pass the brief as one
+  quoted prompt argument in the harness's own syntax (`--print="$(cat brief.md)"` for `agy`, `claude -p "$brief"` for
+  Claude Code), and without the permission-skipping flag the run stops on the first tool approval and looks like a stall.
+- **Probe the worker on that host too** (`opencode run --auto -m "…" "diga ok"`): provider auth is per host, and a
+  model that answers on one machine can refuse on another.
+- **Build the brief's verified state from that host's HEAD, branch and dirty list.** An older dev checkout elsewhere
+  has different line numbers and a different scope.
 
 ## Reading a refusal
 

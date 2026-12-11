@@ -24,7 +24,7 @@ files, without needing to build or render the application.
 
 ## Why This Exists
 
-The `design-md` skill works from rendered HTML. But often you have a codebase
+A rendered-HTML workflow can also produce a design system. But often you have a codebase
 and want to understand its design system before you can even run the app —
 maybe dependencies are missing, the build is broken, or you just want a quick
 audit. This skill reads the source files themselves: stylesheets, component

@@ -30,9 +30,18 @@ case $limit in
   ''|*[!0-9]*) echo "minutes must be a whole number" >&2; exit 2 ;;
 esac
 
-# mtime in epoch seconds, BSD (macOS) or GNU stat.
+# mtime in epoch seconds. GNU stat first: on GNU coreutils `stat -f %m <file>` is the
+# *filesystem* form and exits 0 with a filesystem report, so trying BSD first silently
+# yields garbage instead of falling through. Validate that the answer is numeric.
 mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"
+  for fmt in '-c %Y' '-f %m'; do
+    # shellcheck disable=SC2086 # $fmt is a two-word format flag on purpose.
+    v=$(stat $fmt "$1" 2>/dev/null) || continue
+    case $v in ''|*[!0-9]*) continue ;; esac
+    printf '%s' "$v"
+    return 0
+  done
+  return 1
 }
 
 now=$(date +%s)

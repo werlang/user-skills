@@ -30,6 +30,13 @@ test "${HERDR_ENV:-}" = 1
 
 If the check fails, the TUI path is unavailable. Use the desktop procedure above when the task targets the desktop app.
 
+The check gates the **client only.** The core CLI `hc` (`herdr-core`) has no `HERDR_ENV` requirement and works
+from a chat, cron, or plain-shell session: `hc ls` inventories the session's terminals, and
+`hc run --bg --name <label> --cwd <dir> bash <launcher>` starts a labelled background terminal and returns its
+address and state. That is the supported way for an orchestrator outside a pane to launch a round (see
+`dispatch`). It is not a way to drive the user's focused pane — leave that to the client, and per the safety
+rules target only terminals you created.
+
 When the check passes, the `herdr` binary in `PATH` talks to the current session. Use it to inspect neighboring work, create terminal layout, start agents and commands, read output, and wait for state changes.
 
 ## Learn the current CLI

@@ -20,6 +20,21 @@ Two ways to build the thing is the lead's call. The owner owns intent, scope, re
 anything outside the standing exception. Write both paths as facts, pick one, report the decision and its
 trade-off with the evidence.
 
+## Placement, wording and control-level questions are the same class
+
+"Button inside the row detail or in the row?" "does the label say X or Y?" is not the director's to answer — it
+needs the screen in front of him, so he replies "não entendi a pergunta" and the round gains nothing. Decide the
+placement yourself as part of the acceptance ("the button sits beside the update button, and takes its slot when
+there is no update"), put it in the brief as the observable end state, and let the lead adjust the mechanism. A
+question the owner could only answer by knowing the code is the signal that you were about to hand back delegated
+thinking.
+
+## An "ou" in his answer is an authorization
+
+When the director replies with two acceptable forms in one clause ("ao lado, **ou** no lugar do botão de
+atualizar"), he has approved either: pick the one that keeps both actions reachable, write it into the brief as a
+single behavior, and state it back in one line. Re-asking converts his decision into another round trip.
+
 ## Probe before escalating
 
 When the deciding fact is one probe away (an engine's accuracy on real input, a model's latency, a container's

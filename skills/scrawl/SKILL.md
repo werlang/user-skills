@@ -40,6 +40,15 @@ What the drawings mean:
 
 Other files: `scrawl.json` is the full manifest (keyframes, `marks` with shape and box, `events`, `transcript.words` with times, app `context`, and `autocrop`). `recording.mp4` or `recording.mov` and `audio.wav` are the source media. A `.media-pending` file means the video is still being copied from another Mac.
 
+### When the bundle cannot be opened
+
+The bundle lives on the machine that recorded it. When that host is unreachable, or the media aged out
+(`.media-pending`, seven-day Trash), do not ask for another recording — the paste already carries the
+marks: their coordinates, the crop line, and usually the attached contact sheet. Work from the attached
+`contact-sheet.png`, then reproduce the marked state against the app's own source (its real CSS and
+markup) and answer with measured numbers. Say which evidence you had — bundle frames, or contact sheet
+plus reproduction — so nobody assumes you watched the video.
+
 ## The scrawl CLI
 
 `scrawl` is the Scrawl app's own binary. If `command -v scrawl` finds nothing, use `/Applications/Scrawl.app/Contents/MacOS/scrawl` (or the same path under `~/Applications`), and tell the person they can put it on PATH with Install in Scrawl's Settings › Agents. It runs only on the Mac with Scrawl installed. Anywhere else, read `contact-sheet.png`, `frames/` and `scrawl.json` directly. Every command takes a bundle path, and most default to `latest`, the newest capture. Quote the path, because it usually contains `Application Support`.
