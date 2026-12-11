@@ -12,6 +12,7 @@ choosing which skill to read.
 | `context7-mcp` | Fetching current library and framework documentation or code examples through Context7. | [`SKILL.md`](context7-mcp/SKILL.md) |
 | `find-skills` | Discovering and installing skills that match a user's requested capability. | [`SKILL.md`](find-skills/SKILL.md) |
 | `herdr` | Creating desktop spaces and named tabs, running interactive agents in Herdr, and controlling TUI panes, tabs, workspaces, and saved SSH machines. | [`SKILL.md`](herdr/SKILL.md) |
+| `hex-annotate` | Reading Hex Annotate screen captures (`.hexannotation` and legacy `.scrawl` bundles): inspecting marks, zooming into moments, extracting frames, and tracing capture routing with `hex annotate`. | [`SKILL.md`](hex-annotate/SKILL.md) |
 
 ## API and application structure
 
