@@ -40,10 +40,12 @@ supported for model "claude-opus-5-5"`. Copy the **first column** of `agy models
 (`Gemini 4 Neon (Low)`) is not an id, and a guessed punctuation variant (`claude-opus-5.5-medium`) fails the same way.
 Two probes settle any new id: the suffixed one, then family-plus-flag.
 
-**Where `agy` can be probed from depends on the host.** On a Linux host (verified on the rpi5) `agy models` and
-`agy --print` authenticate over a plain ssh call. On macOS the grant is in the login keychain, which refuses
-non-interactive access, so the probe must run inside the GUI session — through Herdr (`hc exec "agy models"`). A
-refusal there is a transport problem, not an expired login.
+**Where `agy` can be probed from depends on the host — try plain ssh before routing through Herdr.** On Linux
+(verified on the rpi5) `agy models` and `agy --print` authenticate over a plain ssh call. On macOS the grant lives
+in the login keychain, which *can* refuse non-interactive access, but `ssh mac 'agy --model … --print="…"'` has also
+answered `status: SUCCESS` on the same build: probe that way first, and fall back to the GUI session via Herdr
+(`hc exec "agy models"`) only when ssh itself refuses or prints an auth/keychain error. A refusal there is a
+transport problem, not an expired login — and do not present the Herdr workaround as required after ssh worked.
 
 ## Full tech-lead invocation, brief on disk
 
@@ -59,6 +61,50 @@ hard-coded `/tmp`. Pass the brief as one quoted prompt argument in the selected 
 glue `--print="…"` to the prompt to avoid flag-swallowing; for Claude Code, use `claude -p "$brief" ...`.
 Run it with `background=true` plus a log file, then confirm the process exists before telling the owner it
 was dispatched.
+
+## Dispatching on a remote host
+
+When the owner names the machine ("corrija no mac", "no WSL"), the harness, the brief and the tree all live
+there; only the ssh call runs from here.
+
+```sh
+# 1. the tree that will receive the fix — not the one you triaged
+ssh mac 'bash -s' <<'EOF'
+cd ~/workspaces/<repo> && git status -sb && git log --oneline -1
+EOF
+
+# 2. brief + runner written on the host, in one quoted heredoc
+ssh mac 'bash -s' <<'EOF'
+RUN=~/workspaces/.techlead/<job>; mkdir -p "$RUN"
+cat > "$RUN/brief.md" <<'BRIEF'
+…brief…
+BRIEF
+cat > "$RUN/run.sh" <<'RUNSH'
+#!/bin/bash
+set -u
+RUN=~/workspaces/.techlead/<job>
+cd ~/workspaces/<repo> || exit 1
+exec agy --model <id> --effort <level> --dangerously-skip-permissions \
+  --add-dir "$PWD" --output-format json --log-file "$RUN/techlead.log" \
+  --print="$(cat "$RUN/brief.md")" > "$RUN/techlead.json" 2>"$RUN/techlead.err"
+RUNSH
+chmod +x "$RUN/run.sh"
+EOF
+
+# 3. keep ssh inside the background job so its exit is the completion signal
+ssh mac 'bash ~/workspaces/.techlead/<job>/run.sh; echo EXIT=$?'
+```
+
+- **Never inline a multi-kilobyte brief as an ssh argument.** Nested quotes collapse through the local shell, the
+  harness prints its usage, and the usage dump reads like a bad flag — check the first lines of the log, not the tail.
+- **Re-declare `RUN` inside `run.sh`.** The heredoc that wrote the script does not export it; a `set -u` script dies
+  before the harness starts and the run looks like it never launched.
+- **macOS ships no `timeout`.** `timeout 120 agy …` exits `command not found`; use the harness's own
+  `--print-timeout`, or `gtimeout` when coreutils is installed.
+- **Probe the worker on that host too** (`opencode run --auto -m "…" "diga ok"`): provider auth is per host, and a
+  model that answers on one machine can refuse on another.
+- **Build the brief's verified state from that host's HEAD, branch and dirty list**, and write them into the brief;
+  an older dev checkout elsewhere has different line numbers and a different scope.
 
 ## Reading a refusal
 
