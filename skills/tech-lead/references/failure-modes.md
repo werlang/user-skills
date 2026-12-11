@@ -57,3 +57,35 @@
   mid-round leaves the branch at `incomplete:` and the restart waits for the
   reset; check the meter before a multi-hour job, and say the reset date in the
   report.
+
+## Harness and models
+
+- Probing a model by listing it. A model a gateway lists can still fail when it runs (unbilled provider
+  prefix, a `#tier` routed elsewhere); probe with a one-line run of the exact id **on the host that will do the
+  work**, and quote the banner it prints. The same CLI can be authenticated on one machine and not another.
+- A lead helper that silently falls back to the session model when no lead model is configured. Refuse with
+  an exit code and a message naming the setting; the fallback lands exactly on the costliest decisions.
+- Discovering after round one that the worker has no sandbox. Restate write and resource rules in every brief.
+
+## Process and cost (the database-client job, 2026-12)
+
+- **No stopping rule.** "Every round's adversarial review must reach 0 high / 0 medium" ran ~34 UI rounds and
+  10+ iterations on one engine task. Each fix grew the reviewed surface; the loop never converged. Days 1-3
+  built the product; days 4-8 were hardening. Now: budgets, the severity gate, one review per milestone.
+- **Bar creep by the lead.** A trust invariant, class-level fixes, a 300-case real-server matrix, a regression
+  ratchet, a differential oracle, AST audits of dispatch rules: each defensible alone, together they turned a
+  client into a formal verifier, well beyond the reference it was meant to match. Now: parity is the ceiling,
+  every raise needs a ratchet-ledger line.
+- **Tests about tests.** Three rounds on a hand-written tokenizer that kept failing open, then a sweep, pins
+  and a 73-item list, all invisible to users. Now refused by default.
+- **Cheap workers on judgement-heavy tasks.** Partial fixes, misreports, edits outside scope, once reversing a
+  ruled design to make a test clickable; every iteration cost strong-model verification, gates and review.
+- **Too many relay layers.** Lead ↔ supervisors ↔ workers re-derived context; supervisor contexts reached
+  ~365k tokens; the lead translated every supervisor message for the owner. Now: two layers by default,
+  material-change reporting only, fresh workers per task.
+- **Fakes invented from docs.** The real host's primitives were recorded on day 8, causing rework a day-1
+  recording would have prevented. Now: day-1 recordings, fakes pinned to them.
+- **Serial shared resources per round.** One DB window at a time, quiet-load waits, two runs per gate, and
+  OOM deaths voiding gates. Now: the shared-resource gate runs at milestones, once.
+- **A lead that only reacts.** Six hours lost when two agents stopped on a network error after a limit reset.
+  Now: the 30-minute watch and explicit resume of every agent after a wall.

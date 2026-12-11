@@ -3,3 +3,4 @@
 **/synced
 __pycache__/
 *.pyc
+.trash

@@ -11,7 +11,7 @@ choosing which skill to read.
 | `browser-control` | Choosing and driving a browser: the user's real logged-in Chrome over CDP (`scripts/cdp.mjs`), chrome-devtools MCP with `--autoConnect`, agent-browser, an isolated browser, or the Claude in Chrome extension; shared rules for reading, recording UI requests, safe writes, verification and screenshots. | [`SKILL.md`](browser-control/SKILL.md) |
 | `context7-mcp` | Fetching current library and framework documentation or code examples through Context7. | [`SKILL.md`](context7-mcp/SKILL.md) |
 | `find-skills` | Discovering and installing skills that match a user's requested capability. | [`SKILL.md`](find-skills/SKILL.md) |
-| `herdr` | Controlling a Herdr terminal multiplexer session from inside a Herdr-managed pane: agents, panes, tabs, workspaces, saved SSH machines, and output reads. | [`SKILL.md`](herdr/SKILL.md) |
+| `herdr` | Creating desktop spaces and named tabs, running interactive agents in Herdr, and controlling TUI panes, tabs, workspaces, and saved SSH machines. | [`SKILL.md`](herdr/SKILL.md) |
 
 ## API and application structure
 
@@ -29,8 +29,7 @@ choosing which skill to read.
 | `audit-project-context` | Auditing README files, prompts, skills, agents, and instructions against the actual codebase. | [`SKILL.md`](audit-project-context/SKILL.md) |
 | `code-review` | Risk-calibrated review of a diff (Trunk vs Leaf) on standards, spec, evidence, and launch-readiness, with independent red-team discovery, gated cross-examination plus adjudication, auto-fix with regression tests, and closed-loop re-review until clean. | [`SKILL.md`](code-review/SKILL.md) |
 | `git-change-workflow` | Choosing current-branch fast tracks, dedicated branches, or isolated worktrees; atomic Conventional Commits that may span files, with guardrails against generated or oversized bulk; merging; and following or creating a repository's `CONTRIBUTING.md`. | [`SKILL.md`](git-change-workflow/SKILL.md) |
-| `supervisor` | Supervising one worker agent in another terminal or session: work branch and per-worker worktrees with merge and cleanup, the eight-field brief with preflight, a single status file of claims and verdicts, blocking waits, proof-based review, model allocation, and loop bounds. | [`SKILL.md`](supervisor/SKILL.md) |
-| `tech-lead` | Orchestrating or delegating delivery: the assistant collects three role assignments, dispatches a separate tech-lead agent to plan and decide, hands implementation to the supervisor, and delivers the tech lead's evidence report; the assistant never decides. | [`SKILL.md`](tech-lead/SKILL.md) |
+| `tech-lead` | Leading a multi-agent delivery without implementing: kickoff with a definition of done and day-1 recordings, a two-layer default topology (lead, workers, one reviewer per milestone; supervisor as an optional seat), per-seat model defaults, round budgets and a high-only severity gate, proof-based verdicts, Herdr-tab dispatch, a 30-minute stall watch with resume after quota walls, and a closed escalation list. Absorbs the former `supervisor` skill. | [`SKILL.md`](tech-lead/SKILL.md) |
 | `testing` | Behavior testing for any code change — tiered Trunk/Branch/Leaf effort, human-anchored oracles, falsification triad, freeze guard, and mutation/sabotage verification. | [`SKILL.md`](testing/SKILL.md) |
 | `ui-ux-auditor` | Auditing a product journey or interface through browser-based user-flow validation. Pairs with frontend-design and impeccable for visual craft and aesthetic review alongside functional testing. | [`SKILL.md`](ui-ux-auditor/SKILL.md) |
 
@@ -62,6 +61,7 @@ choosing which skill to read.
 | Skill | Use it for | Definition |
 | --- | --- | --- |
 | `css-standards` | Shared CSS tokens, entrypoint imports, scoped component styles, responsive conventions (media queries for pages, container queries for components), and modern platform defaults such as cascade layers, `color-scheme`, `dvh` and reduced-motion gating. Pairs with frontend-design and impeccable for visual identity and craft. | [`SKILL.md`](css-standards/SKILL.md) |
+| `extract-design-md` | Reverse-engineering a design system (DESIGN.md) from frontend source code across React, Vue, Svelte, Angular, or plain CSS, or from a live website URL: components, stylesheets, Tailwind configs, theme definitions, and design tokens. | [`SKILL.md`](extract-design-md/SKILL.md) |
 | `frontend-design` | Distinctive visual design, typography, custom palettes, and anti-template aesthetics. Automatically triggers and pairs with impeccable, css-standards, and ui-ux-auditor. | [`SKILL.md`](frontend-design/SKILL.md) |
 | `impeccable` | Production implementation and technical frontend quality across visual hierarchy, craft, responsive behavior, and accessibility. Automatically pairs with frontend-design, css-standards, and ui-ux-auditor. | [`SKILL.md`](impeccable/SKILL.md) |
 | `modern-web-guidance` | Pinned local copy of the browser vendors' 209 Modern Web Guidance guides on native HTML, CSS and client-side JS features, with browser-support fallbacks. Consulted by css-standards, impeccable and web-frontend before hand-rolling UI or adding front-end dependencies. | [`SKILL.md`](modern-web-guidance/SKILL.md) |

@@ -1,21 +1,41 @@
 ---
 name: herdr
-description: "Control Herdr, a terminal multiplexer for coding agents. Use only when the user explicitly mentions Herdr or asks to use Herdr to inspect or control panes, tabs, workspaces, commands, or another agent. Do not use merely because a task could benefit from a background terminal, delegation, or parallel work. Requires HERDR_ENV=1."
+description: "Control Herdr, a terminal multiplexer for coding agents. Use only when the user explicitly mentions Herdr or asks to use Herdr to inspect or control panes, tabs, workspaces, commands, or another agent. Do not use merely because a task could benefit from a background terminal, delegation, or parallel work. Use the desktop app CLI for desktop spaces and tabs. The TUI client requires HERDR_ENV=1."
 ---
 
 # Herdr
 
 Herdr organizes terminals into workspaces, tabs, and panes, recognizes coding agents running inside panes, and exposes the current session through the `herdr` CLI.
 
-Before issuing any control command, verify that this agent is running inside a Herdr-managed pane:
+## Choose the interface
+
+Use `herdr-app` for the desktop window. A separate desktop session usually means a new **space** with its own first tab and terminal. Use a **tab** to add a role to an existing space. The desktop commands work from an external shell that can reach the app socket. Use `hc` for terminals created in that window.
+
+Read `herdr-app --skill` and `herdr-app commands`, then inspect the running window with `herdr-app ls`. Read `hc --skill` before driving the resulting terminals. If the window is closed and the user asked to open a session, open it with `open -a Herdr` on macOS and check `ls` again. If the socket reports `Operation not permitted`, check sandbox access before diagnosing an offline window.
+
+```sh
+herdr-app do space.new '{"name":"Git Graph PR","folder":"/absolute/worktree","tab":"Integration","focus":false}'
+herdr-app do tab.new '{"space":"<space ID from ls>","name":"Supervisor","folder":"/absolute/worktree","focus":false}'
+```
+
+For an interactive agent in a named tab, include an `argv` array with the verified executable, model and effort arguments. Include `task` at launch when the harness accepts an initial prompt. For a plain launch, verify readiness first and use `hc send <terminal> <text>`. If `hc get` exposes `first_message.sent`, check it. Inspect the screen and any readiness blocker before retrying a failed delivery. Record the returned space, tab and terminal IDs. Verify placement with `herdr-app ls`, then confirm the agent received the brief and started by checking `hc get` and `hc read`. Use `hc wait` for completion. Reconcile the returned terminal ID before retrying a launch or submission.
+
+## Herdr TUI
+
+Before using the `herdr` TUI client to control its existing session, verify that this agent is running inside a Herdr-managed pane:
 
 ```bash
 test "${HERDR_ENV:-}" = 1
 ```
 
-If the check fails, say that you are not running inside Herdr and do not inspect or control the focused session with the `herdr` client.
+If the check fails, the TUI path is unavailable. Use the desktop procedure above when the task targets the desktop app.
 
-The check gates the **client only**. The core CLI `hc` (`herdr-core`) has no `HERDR_ENV` requirement and keeps working from a chat, cron or plain-shell session: `hc ls` inventories the session's terminals and `hc run --bg --name <label> --cwd <dir> bash <launcher>` starts a labelled background terminal and returns its address/state. That is the supported way for an orchestrator outside a pane to launch a round (see `dispatch`); it is not a way to drive the user's focused pane — leave that to the client, and per the safety rules target only terminals you created.
+The check gates the **client only.** The core CLI `hc` (`herdr-core`) has no `HERDR_ENV` requirement and works
+from a chat, cron, or plain-shell session: `hc ls` inventories the session's terminals, and
+`hc run --bg --name <label> --cwd <dir> bash <launcher>` starts a labelled background terminal and returns its
+address and state. That is the supported way for an orchestrator outside a pane to launch a round (see
+`dispatch`). It is not a way to drive the user's focused pane — leave that to the client, and per the safety
+rules target only terminals you created.
 
 When the check passes, the `herdr` binary in `PATH` talks to the current session. Use it to inspect neighboring work, create terminal layout, start agents and commands, read output, and wait for state changes.
 
@@ -205,17 +225,18 @@ If a larger recent read still does not reveal the completed response, ask the ag
 
 ## Install, update, and the core
 
-Two things share the name, and mixing them up wastes a whole session:
+Identify the component before installing or updating:
 
-- `herdr` — the TUI client that owns workspaces/tabs/panes and exposes every command above. The `HERDR_ENV=1` gate applies to it.
+- `herdr-app` — the desktop app, which exposes its window layout through the desktop CLI.
+- `herdr` — the TUI client for terminal workspaces, tabs and panes. The `HERDR_ENV=1` gate applies to it.
 - `herdr-core` — the detached server that actually owns the terminals. Separate binary, reached through the `hc` alias (`hc --version` prints `hc <x.y.z>`). It runs as `herdr-core serve` with a per-session socket in `/run/user/<uid>/herdr-core/` and state in `~/.local/state/herdr-core/<session>/terminals.json`, and it outlives any client. Another machine attaches to a core by running `herdr-core connect` over ssh.
 
 Command surface, update semantics and state layout: `references/core-cli.md`.
 
-Before installing, updating or reinstalling anything called "herdr" on a host, inventory first and say what you found — the ask usually names only one of the two components:
+Before installing, updating or reinstalling anything called "herdr" on a host, inventory first and identify the component the user named:
 
 ```bash
-command -v herdr hc herdr-core; hc --version; ps -eo pid,cmd | grep '[h]erdr'
+command -v herdr-app herdr hc herdr-core; hc --version; ps -eo pid,cmd | grep '[h]erdr'
 ```
 
 Installing or updating a core does not upgrade a running client and vice versa; a client/server version split is normal and is not a fault to repair. Do read-only discovery before any state change, so a course correction costs nothing.
@@ -245,12 +266,12 @@ cannot answer).
 
 ## Safety and coordination rules
 
-- Use `--no-focus` for background work unless the user asked to switch context.
+- Preserve focus with desktop `"focus":false` or TUI `--no-focus` unless the user asked to switch context.
 - Use `--current`, an explicit pane ID, or a unique agent name. Do not rely on another client's focused pane.
 - Parse IDs from JSON responses. Do not derive them from sidebar order or examples.
 - Do not close workspaces, tabs, panes, or sessions you did not create unless the user explicitly asked. Ordinary CLI/API closes do not inherit the TUI's last-pane confirmation. `workspace close --group` closes the primary workspace and its linked worktree workspaces; never add it merely to bypass `workspace_group_close_required`.
 - Use `--trust-repository` only after the user has verified the repository. It grants per-request Git trust; it is not a routine retry for a failed worktree command.
-- Client and server versions can differ after an update. Check `herdr status` before relying on new server features. A missing method is not permission to stop or upgrade a server.
+- Client and server versions can differ after an update. Check `herdr-app status` on desktop or `herdr status` in the TUI before relying on new server features. A missing method is not permission to stop or upgrade a server.
 - Never run `herdr server stop` from an active session unless the user explicitly intends to stop the server and its pane processes.
 - Never kill the main Herdr process. Use named test sessions for experiments that need an isolated server.
 - CLI server errors are JSON on stderr with exit status 1. CLI syntax errors exit with status 2.

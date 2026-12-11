@@ -32,7 +32,7 @@ Surface habits:
 
 - Gradient text. Emphasis comes from weight or size.
 - Glass and blur as decoration rather than as a specific effect.
-- A colored `border-left` or `border-right` above 1px on cards, list items, callouts, or alerts.
+- A colored `border-left`, `border-right`, `border-inline-start`, or `border-inline-end` above `1px` on rounded cards, KPI tiles, list items, callouts, or alerts (it distorts the corner radius and reads as generic AI slop). Instead, use a uniform `1px` tinted border with a subtle surface tint (`color-mix`), an inset vertical pill inside the padding, or a neutral container with a semantic icon/dot/badge.
 - Hard offset shadows (`box-shadow: 4px 4px 0`) outside a world that is actually neobrutalist. The zero-blur block shadow is a costume, not a depth system; a world that did not choose it never earns it as a default.
 - Sparklines, progress rings, and soft-shadowed rounded rectangles standing in for content.
 - Monospace as a costume for "technical" rather than for code, data, or measurement.
