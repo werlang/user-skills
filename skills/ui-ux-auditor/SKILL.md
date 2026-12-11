@@ -60,13 +60,28 @@ state), a static harness beats both a code-only audit and a multi-service boot:
 
 1. Serve the repository root (`python3 -m http.server <port>`) and open a page that `import`s the
    **real** template module and helper (`/web/src/js/templates/...`, `renderTemplate`) and links the
-   **real** stylesheets — never hand-copy the markup into HTML, or you are auditing your copy.
-2. Render each variant the change produces (e.g. disabled / minimal / unchanged) stacked on one
+   **real** stylesheets — never hand-copy the markup into HTML, or you are auditing your copy. Symlink
+   the asset directories (`css`, `js`, `fonts`, `img`) into the harness directory instead of copying
+   them, so every reload reads the files the app actually ships.
+2. Substitute server-rendered placeholders (`{{title}}`, `{{hint}}`, …). An unfilled template prints raw
+   braces and a page that never had real content; assert no `{{` survives before you trust a screenshot.
+3. Strip the page's own entry script (`<script type="module" src=...>`) when it boots the app. App JS that
+   probes the API redirects an unauthenticated static page to `/login` and the harness disappears; with
+   the script gone the markup and CSS still render and you inject the state (the long label, the pending
+   row) yourself.
+4. Render each variant the change produces (e.g. disabled / minimal / unchanged) stacked on one
    page, then screenshot at desktop and mobile widths and inspect them at full size.
-3. Check overflow numerically, not by eye: `document.documentElement.scrollWidth === window.innerWidth`.
+5. Check overflow numerically, not by eye: `document.documentElement.scrollWidth === window.innerWidth`.
    Include `<meta name="viewport" content="width=device-width, initial-scale=1">` — without it mobile
    emulation reports a 980 px layout viewport and every page "fits" or "overflows" for the wrong reason.
-4. Delete the harness file and stop the server before reporting; the evidence is the screenshots.
+   A page-level check hides per-element overflow, so also compare each marked element with its parent
+   (`child.getBoundingClientRect().width <= parent.getBoundingClientRect().width`) and print the
+   container's resolved tracks (`getComputedStyle(el).gridTemplateColumns`).
+6. Pin the viewport instead of trusting the window: `Emulation.setDeviceMetricsOverride` with `width`,
+   `height`, `deviceScaleFactor: 1, mobile: False`, then `Page.captureScreenshot` with a `clip` around the
+   element. At scale 1 the PNG pixels are CSS pixels, so the numbers in the report match the image.
+7. Delete the harness files and stop the server before reporting; the evidence is the screenshots plus
+   the measured numbers.
 
 State the limit in the report: this proves the rendered surface (spacing, wrapping, the three
 states), not the flow behind it — navigation, permissions and data still need the running app.
