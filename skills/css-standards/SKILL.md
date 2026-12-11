@@ -69,6 +69,24 @@ These apply unless the project's own documented browser-support policy says othe
 - **State selectors**: Use `:has()`, `:focus-visible`, `:user-invalid`/`:user-valid` and `[open]` to style from native state instead of toggling mirror classes from JavaScript.
 - **Native primitives first**: Style `<dialog>`, the Popover API, `<details>` and native form controls (`accent-color`, `::backdrop`, `@starting-style` for entry animation) before building custom overlay or toggle CSS. For deep, current guidance on any of these, read [`modern-web-guidance`](../modern-web-guidance/SKILL.md).
 
+## Containing Single-Line Text (Grid And Flex)
+
+A `nowrap` + `text-overflow: ellipsis` line truncates only when the box itself is narrower than its text — the clipping applies to the element, so if the element grew, nothing looks clipped.
+
+- A `display: grid` wrapper with no `grid-template-columns` gets one implicit `auto` column sized to **max-content**, so the child renders at its full text width inside a capped parent track (measured: a 416px track holding a 1263px child), overlaps the next track, and never shows an ellipsis — even with `overflow: clip` plus `text-overflow: ellipsis` on the child. Declare `grid-template-columns: minmax(0, 1fr)` on that wrapper.
+- Same failure in flex: an item's automatic minimum size is its content unless it gets `min-inline-size: 0`.
+- A child wider than its parent is the signature of this bug. Measure `child.getBoundingClientRect().width` against `parent.getBoundingClientRect().width`, and read `getComputedStyle(wrapper).gridTemplateColumns` for the resolved tracks. Never diagnose it by reading the CSS alone: every declaration that *looks* correct is present and still does nothing.
+
+## Rows That Stretch (Grid Inside A Grown Container)
+
+The same wrapper can be wrong in the other axis. `align-content: normal` on a grid behaves as `stretch`: when the container is taller than its content — a grid form body inside a `flex: 1` pane, a `dvh` shell, a card with a fixed minimum height — the excess is divided among the auto-sized rows and every item grows with its row.
+
+- Turning a `flex` row into a `grid` row under such a parent inflates its children. Measured on one form: the same control is 44px at a 900px-tall window and 124px at 1400px, because the row absorbed the slack, not the button. Flex lines do not stretch this way, so a row that looked right as `flex` is not automatically right as `grid`.
+- A `min-block-size` in `rem` is no protection: the track stretches the item regardless of what the item declares.
+- Fix the distribution, not just the one control: declare `align-content: start` on the grid that grows, so rows keep their content height and the slack stays at the end. Pin the item too (`align-items: start` on the grid, or `align-self: start`) when the row may legitimately be taller.
+- This is a pre-existing latent bug, not one the grid change creates: controls that already sat in those stretched rows were inflated before, and the new grid only makes it visible on the element someone complained about.
+- Verify by sweeping viewport **heights**, not just widths: measure the same elements at a short window and a tall one (for example 1280×900, 1512×1100, 1280×1400). A layout claim that holds at the height you happened to open is not a verified layout.
+
 ## Selector Nesting
 
 - Prefer native CSS nesting for a component's pseudo-elements, states, descendants, and component-local parts. Keep the component root as the outer rule so related selectors stay colocated.
@@ -167,6 +185,8 @@ Preferred shape:
 - Do icon treatments follow the shared icon setup instead of introducing a second icon system or version-pinned font-family names?
 - Are new visual states driven by classes rather than DOM style mutation?
 - Does the change introduce zero `!important` declarations (it must — `!important` is absolutely prohibited)?
+- Does every nowrap/ellipsis line sit in a track or row that can actually shrink (`minmax(0, 1fr)` + `min-inline-size: 0`), so the clip engages instead of the box growing past its parent?
+- Do controls keep their designed heights at a tall viewport (1400px) as well as a short one (900px) — no grid row absorbing the slack of a `flex: 1` parent and stretching its items?
 - Does the result still feel like the existing site rather than a new theme?
 
 ## References
