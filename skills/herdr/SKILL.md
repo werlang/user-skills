@@ -13,7 +13,9 @@ Before issuing any control command, verify that this agent is running inside a H
 test "${HERDR_ENV:-}" = 1
 ```
 
-If the check fails, say that you are not running inside Herdr and stop. Do not inspect or control the focused Herdr session from outside Herdr.
+If the check fails, say that you are not running inside Herdr and do not inspect or control the focused session with the `herdr` client.
+
+The check gates the **client only**. The core CLI `hc` (`herdr-core`) has no `HERDR_ENV` requirement and keeps working from a chat, cron or plain-shell session: `hc ls` inventories the session's terminals and `hc run --bg --name <label> --cwd <dir> bash <launcher>` starts a labelled background terminal and returns its address/state. That is the supported way for an orchestrator outside a pane to launch a round (see `dispatch`); it is not a way to drive the user's focused pane — leave that to the client, and per the safety rules target only terminals you created.
 
 When the check passes, the `herdr` binary in `PATH` talks to the current session. Use it to inspect neighboring work, create terminal layout, start agents and commands, read output, and wait for state changes.
 

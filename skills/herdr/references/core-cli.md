@@ -14,7 +14,10 @@ Terminals:
 `hc ls` hides finished terminals and reports how many it hid as `hidden_finished` in the JSON (`{"hidden_finished":28,
 "machines":[…],"terminals":[…]}`) — so "four lines on the CLI, thirty black panes in my client" is a client asking for
 `all`, not a core that disagrees with itself. A finished terminal also keeps no screen: `screens/<t>.snap` is what an
-attach would replay and the program that drew it is gone, which is why a client should not list one at all. Entry fields
+attach would replay and the program that drew it is gone, which is why a client should not list one at all. For
+short-lived `hc run --bg` commands/probes that exit before you poll, `hc read <name>` fails once the terminal moves into
+`hidden_finished` — capture the returned address (`t...`) from `hc run --bg` and query `hc get <addr> --json` /
+`hc read <addr>` instead. Entry fields
 that matter when reading the list: `state` (`live`/`finished`), `status`, `cwd`, `exit_code`, `agent`, and `where` (the
 `<folder> / <agent>` label the desktop app writes on the terminals it starts).
 - `hc kill <t>`, `hc rm <t>`, `hc label <t> k=v...`, `hc keep <t> [--off]` (replace a lost program with a shell)
